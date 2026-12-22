@@ -1,43 +1,48 @@
 # UglyLinks
-Uglify links you don't like
 
-To edit, download to a folder and move to it. Then execute:
+Uglify links you don't like.
 
-````
-npm install -g typescript
+Right-click a link and choose **Uglify / restore this link**. From then on it looks ugly on every
+page where it appears, so you don't waste time on it again. Handy when shopping and comparing.
+
+- Add a note saying why you rejected it. It shows when you hover over the link.
+- Uglify every link to a site.
+- The same product counts as the same link even if its address carries different tracking
+  parameters. You can add your own parameters to ignore in the options.
+- Turn it off on specific sites, and export or import your list.
+
+Everything is stored in your browser. Nothing is sent anywhere.
+
+## Build
+
+Needs Node 22.12 or later.
+
+```
 npm install
-npm run compile-watch
-````
-
-This will:
-1. Install typescript and globally
-2. Update `node_modules` and: 
-3. Build the project into the `/extension/` folder you can open that folder extension from the browser. Also any changes made to a typescript file will be monitored and compiled .
-
-Then you can edit files in the ./src folder (typescript sources), and it will automatically compile into the extension/js folder
-
-To Build Extensions Packed files:
 npm run build
+```
 
-This will:
-1. create a temp folder builds\temp 
-2. create folders for firefox and chrome files
-3. copy and modify the files accordingly
-4. zip the files and let them in the builds folder (you need to have 7-zip installed or you will have to compress them manually)
+The extension is created in `dist/`, and the same folder works in both browsers.
 
-To test:
-Firefox:
-Option 1:
-    Go to url about:addons
-    Options -> Debug Addons
-    Load Temporary Addon
-Go to the project folder/webextension and select the manifest.json file
+- **Chrome** (121+): open `chrome://extensions`, turn on *Developer mode*, choose *Load unpacked*
+  and select `dist/`.
+- **Firefox** (128+): open `about:debugging#/runtime/this-firefox`, choose *Load Temporary Add-on*
+  and select `dist/manifest.json`. Firefox removes it when it closes.
 
-Option 2: Firefox Developer Only
-    Run `npm run build` to create the zip
-    Go to url about:addons
-    Options -> Install Add-on From File
-Go to the project folder/builds and select the UglyLinks-firefox-{version}.zip file
+`npm test` runs the tests.
 
+## Code
 
+| File | What it does |
+|---|---|
+| `src/url.ts` | Decides when two addresses are the same link |
+| `src/store.ts` | Saved links, sites and settings |
+| `src/content.ts` | Uglifies the links on each page |
+| `src/toast.ts` | The message shown after using the context menu |
+| `src/background.ts` | The context menu |
+| `src/migrate.ts` | Brings over the links saved by version 0.1 |
+| `src/ui/` | Popup and options page (Vue 3) |
 
+## License
+
+GPL-3.0-or-later

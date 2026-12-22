@@ -1,36 +1,16 @@
 {
-  "compileOnSave": false,
   "compilerOptions": {
-    "outDir": "./extension/js/",
-    "sourceMap": false,
-    "newLine": "lf",
-    "declaration": false,
-    "noImplicitAny": true,
-    "noImplicitReturns": true,
-    "noUnusedParameters": true,
-    "noImplicitThis": true,
-    "moduleResolution": "node",
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["chrome", "vite/client"],
     "strict": true,
-    "strictFunctionTypes": true,
-    "strictNullChecks": true,
     "noUnusedLocals": true,
-    "alwaysStrict": true,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "target": "es2017",
-    "module": "es6",
-    "typeRoots": ["@types", "node_modules/web-ext-types","node_modules/@types","../node_modules/@types",
-      "../node_modules/vue/types"],
-    "lib": [
-      "es2017",
-      "dom"
-    ]
+    "noUnusedParameters": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true
   },
-  "exclude": [
-    "node_modules",
-    "test"
-  ],
-  "include": [
-    "./src/**/*"
-  ]
+  "include": ["src", "tests"]
 }

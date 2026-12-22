@@ -1,0 +1,41 @@
+:root {
+	color-scheme: light dark;
+	--bg: light-dark(#fff, #1e1e1e);
+	--text: light-dark(#222, #eee);
+	--muted: light-dark(#666, #aaa);
+	--line: light-dark(#ddd, #444);
+	--accent: light-dark(#b00020, #ff8a80);
+	font: 14px/1.5 system-ui, sans-serif;
+	color: var(--text);
+	background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+body.popup { width: 280px; padding: 12px; }
+body.options { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+
+h1 { font-size: 20px; margin: 0 0 12px; }
+h2 { font-size: 16px; margin: 24px 0 4px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+
+button, input, textarea {
+	font: inherit;
+	color: inherit;
+	background: var(--bg);
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	padding: 6px 10px;
+}
+button { cursor: pointer; }
+button:hover { border-color: currentColor; }
+button.danger { color: var(--accent); }
+textarea { width: 100%; font-family: ui-monospace, monospace; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td.url { overflow-wrap: anywhere; }
+td.fit { width: 1%; white-space: nowrap; }
+td input { width: 100%; min-width: 120px; }
