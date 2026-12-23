@@ -1,0 +1,161 @@
+{
+  "extensionName": {
+    "message": "UglyLinks"
+  },
+  "extensionDescription": {
+    "message": "Haz clic derecho en los links que no te gustan y se verán feos en todas partes."
+  },
+  "menuUglify": {
+    "message": "Uglificar / restaurar este link"
+  },
+  "toastUglified": {
+    "message": "Link uglificado"
+  },
+  "toastRestored": {
+    "message": "Link restaurado"
+  },
+  "toastSite": {
+    "message": "Todos los links a $SITE$ están uglificados",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "notePlaceholder": {
+    "message": "¿Por qué? (opcional)"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "undo": {
+    "message": "Deshacer"
+  },
+  "uglifySite": {
+    "message": "Uglificar todo $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "restoreSite": {
+    "message": "Restaurar $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "uglifyPage": {
+    "message": "Uglificar links a esta página"
+  },
+  "restorePage": {
+    "message": "Restaurar links a esta página"
+  },
+  "disableHere": {
+    "message": "Desactivar en este sitio"
+  },
+  "enableHere": {
+    "message": "Activar en este sitio"
+  },
+  "notAWebPage": {
+    "message": "UglyLinks no funciona en esta página"
+  },
+  "options": {
+    "message": "Opciones"
+  },
+  "links": {
+    "message": "Links"
+  },
+  "sites": {
+    "message": "Sitios"
+  },
+  "settings": {
+    "message": "Ajustes"
+  },
+  "search": {
+    "message": "Buscar en links y notas"
+  },
+  "note": {
+    "message": "Nota"
+  },
+  "dateAdded": {
+    "message": "Agregado"
+  },
+  "remove": {
+    "message": "Quitar"
+  },
+  "noLinks": {
+    "message": "No hay nada aquí. Haz clic derecho en un link de cualquier página para uglificarlo."
+  },
+  "sitesTitle": {
+    "message": "Sitios uglificados"
+  },
+  "sitesHelp": {
+    "message": "Todos los links a estos sitios se uglifican, excepto mientras los visitas."
+  },
+  "add": {
+    "message": "Agregar"
+  },
+  "invalidSite": {
+    "message": "Ese no es un sitio válido"
+  },
+  "disabledTitle": {
+    "message": "Desactivado en"
+  },
+  "disabledHelp": {
+    "message": "Ningún link se uglifica mientras visitas estos sitios."
+  },
+  "none": {
+    "message": "Ninguno"
+  },
+  "paramsTitle": {
+    "message": "Parámetros ignorados"
+  },
+  "paramsHelp": {
+    "message": "Los links que solo difieren en estos parámetros cuentan como el mismo link. Agrega los tuyos, uno por línea. Termina con * para incluir todo lo que empiece así."
+  },
+  "paramsDefaults": {
+    "message": "Siempre ignorados: $LIST$",
+    "placeholders": {
+      "list": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupTitle": {
+    "message": "Respaldo"
+  },
+  "export": {
+    "message": "Exportar"
+  },
+  "import": {
+    "message": "Importar"
+  },
+  "imported": {
+    "message": "Links nuevos importados: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importFailed": {
+    "message": "No se pudo importar ese archivo"
+  },
+  "removeAll": {
+    "message": "Borrar todos los links"
+  },
+  "confirmRemoveAll": {
+    "message": "¿Borrar todos los links? Esta acción no se puede deshacer."
+  },
+  "linkCount": {
+    "message": "Links uglificados: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+/* An attribute, not a class: pages that re-render often rewrite `class`. */
+[data-uglylinks],
+[data-uglylinks] * {
+	color: red !important;
+	background-color: yellow !important;
+	text-decoration: line-through !important;
+}
+
+[data-uglylinks] {
+	opacity: 0.5 !important;
+}

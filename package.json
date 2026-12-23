@@ -1,33 +1,15 @@
 {
   "name": "uglylinks",
-  "version": "0.1.1",
-  "description": "Uglylinks WebExtension, URL Uglifier",
-  "displayName": "UglyLinks",
+  "version": "0.2.0",
+  "description": "Uglify links you don't like",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "build": "ts-node build.ts",
-    "compile": "tsc && npm run post_compile",
-    "compile-watch": "npm run compile_tsc_w",
-    "compile_tsc_w": "tsc-watch --onSuccess \"npm run post_compile\"",
-    "post_compile": "\"node correct-module.js\"",
-    "build-tsc-w-simple": "tsc -w",
-    "test-old": "tsc --project tests/tsconfig-tests.json &&  mocha --opts tests/mocha.opts",
-    "test": "tsc --project tests/tsconfig-tests.json && karma start --single-run --browsers ChromeHeadless,FirefoxHeadless tests/karma.config.js",
-    "ts-node": "ts-node "
+    "build": "vue-tsc --noEmit && vite build && vite build --config vite.content.config.ts",
+    "test": "vitest run"
   },
   "author": "Franklin Rolando Orellana Pineda",
   "license": "GPL-3.0-or-later",
-  "devDependencies": {
-    "@types/chai": "^4.3.20",
-    "@types/jquery": "^3.5.34",
-    "@types/mocha": "^8.2.3",
-    "@types/node": "^14.18.63",
-    "ts-node": "^7.0.1",
-    "tsc-watch": "^5.0.3",
-    "tslint": "^5.20.1",
-    "typescript": "^4.9.5",
-    "vue": "^2.7.16",
-    "web-ext-types": "^2.3.0"
-  },
   "repository": {
     "type": "git",
     "url": "https://github.com/frank-orellana/UglyLinks"
@@ -35,7 +17,13 @@
   "bugs": {
     "url": "https://github.com/frank-orellana/UglyLinks/issues"
   },
-  "keywords": [
-    "WebExtensions"
-  ]
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48",
+    "vue-tsc": "^3.4.4"
+  }
 }
