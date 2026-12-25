@@ -26,21 +26,31 @@ const SHOPS: { host: RegExp; path: RegExp; product: string }[] = [
 	{ host: /(^|\.)aliexpress\.(com|us)$/, path: /^\/item\/(?:[^/]+\/)?(\d+)\.html$/, product: '/item/' },
 ];
 
+// Runs for every link of every page, so nothing here may take more than linear
+// time, not even with addresses made to be slow.
 function parse(url: string): URL | undefined {
-	// Version 0.1 stored addresses without the protocol
-	const hasProtocol = /^[a-z][a-z0-9+.-]*:/i.test(url) && !/^(localhost|[^/:]+\.[^/:]+):\d/i.test(url);
-	const full = hasProtocol ? url : `https://${url}`;
+	let full = url;
+	if (!/^https?:/i.test(url)) {
+		// Version 0.1 stored addresses without the protocol
+		const name = url.slice(0, Math.max(url.indexOf(':'), 0));
+		const isHostAndPort = (name === 'localhost' || name.includes('.')) && /\d/.test(url.charAt(name.length + 1));
+		if (/^[a-z][a-z0-9+.-]*:/i.test(url) && !isHostAndPort) return undefined;
+		full = `https://${url}`;
+	}
 	try {
 		const parsed = new URL(full);
-		return /^https?:$/.test(parsed.protocol) && parsed.hostname ? parsed : undefined;
+		return parsed.hostname ? parsed : undefined;
 	} catch {
 		return undefined;
 	}
 }
 
-/** The complete address, or undefined if it isn't a web address. */
+/** The complete address without user or password. Undefined if it isn't a web address. */
 export function fullUrl(url: string): string | undefined {
-	return parse(url)?.href;
+	const parsed = parse(url);
+	if (!parsed) return undefined;
+	parsed.username = parsed.password = '';
+	return parsed.href;
 }
 
 /** The domain of an address, without "www.". Undefined if it isn't a web address. */
@@ -80,10 +90,15 @@ export function linkKey(url: string, isIgnored: (param: string) => boolean): str
 		if (id) return host + shop.product + id.toUpperCase();
 	}
 
-	const params = new URLSearchParams([...parsed.searchParams].filter(([name]) => !isIgnored(name)));
-	params.sort();
-	const query = params.size ? `?${params}` : '';
+	let query = '';
+	if (parsed.search) {
+		const params = new URLSearchParams([...parsed.searchParams].filter(([name]) => !isIgnored(name)));
+		params.sort();
+		if (params.size) query = `?${params}`;
+	}
+	let end = parsed.pathname.length;
+	while (parsed.pathname[end - 1] === '/') end--;
 	// "#/route" and "#!route" are pages in some web apps; other hashes are anchors
 	const hash = /^#[/!]/.test(parsed.hash) ? parsed.hash : '';
-	return host + parsed.pathname.replace(/\/+$/, '') + query + hash;
+	return host + parsed.pathname.slice(0, end) + query + hash;
 }

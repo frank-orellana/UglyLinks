@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
 	addSite, enableOn, exportBackup, importBackup, removeAllLinks, removeLink, removeSite, setIgnoredParams, setNote,
 } from '../store';
@@ -18,6 +18,10 @@ const found = computed(() => {
 		return words.every((word) => text.includes(word));
 	});
 });
+
+const PAGE_SIZE = 200;
+const limit = ref(PAGE_SIZE);
+watch(search, () => (limit.value = PAGE_SIZE));
 
 const newSite = ref('');
 const siteError = ref('');
@@ -55,7 +59,8 @@ function confirmRemoveAll() {
 
 const value = (e: Event) => (e.target as HTMLInputElement | HTMLTextAreaElement).value;
 const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
-const date = (iso: string) => new Date(iso).toLocaleDateString();
+const dateFormat = new Intl.DateTimeFormat();
+const date = (iso: string) => dateFormat.format(new Date(iso));
 </script>
 
 <template>
@@ -76,7 +81,7 @@ const date = (iso: string) => new Date(iso).toLocaleDateString();
 					<tr><th>{{ t('links') }}</th><th>{{ t('note') }}</th><th>{{ t('dateAdded') }}</th><th></th></tr>
 				</thead>
 				<tbody>
-					<tr v-for="link in found" :key="link.url">
+					<tr v-for="link in found.slice(0, limit)" :key="link.url">
 						<td class="url"><a :href="link.url" target="_blank" rel="noreferrer">{{ shortUrl(link.url) }}</a></td>
 						<td><input :value="link.note" :aria-label="t('note')" @change="setNote(link.url, value($event))"></td>
 						<td class="fit">{{ date(link.added) }}</td>
@@ -84,6 +89,7 @@ const date = (iso: string) => new Date(iso).toLocaleDateString();
 					</tr>
 				</tbody>
 			</table>
+			<p v-if="found.length > limit" class="row more"><button @click="limit += PAGE_SIZE">{{ t('showMore') }}</button></p>
 		</section>
 
 		<section v-else-if="tab === 'sites'">
@@ -138,5 +144,6 @@ const date = (iso: string) => new Date(iso).toLocaleDateString();
 
 <style scoped>
 nav button[aria-pressed='true'] { font-weight: 600; border-color: currentColor; }
+.more { margin-top: 12px; }
 input[type='search'] { flex: 1 1 240px; }
 </style>

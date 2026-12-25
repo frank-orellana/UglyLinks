@@ -1,8 +1,10 @@
 // Copyright 2018-2026 Franklin Orellana
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { hideTypingFromPage } from './overlay';
 import { loadRules, onRulesChanged, type Rules } from './store';
 import { showToast } from './toast';
+import { hideTooltip, showTooltip } from './tooltip';
 
 export type ToastMessage =
 	| { type: 'toast'; kind: 'uglified'; url: string }
@@ -14,25 +16,12 @@ type Link = HTMLAnchorElement | HTMLAreaElement;
 const UGLY = 'data-uglylinks';
 const LINKS = 'a[href], area[href]';
 
-let rules: Rules;
+let rules: Rules | undefined;
 let enabled = false;
-/** Titles replaced by a note, to put back later. */
-const originalTitles = new WeakMap<Link, string | null>();
+let stale = false;
 
 function update(link: Link) {
-	const verdict = enabled ? rules.judge(link.href, location.href) : undefined;
-	link.toggleAttribute(UGLY, !!verdict);
-
-	const note = verdict?.by === 'link' ? verdict.note : '';
-	if (note) {
-		if (!originalTitles.has(link)) originalTitles.set(link, link.getAttribute('title'));
-		link.title = note;
-	} else if (originalTitles.has(link)) {
-		const title = originalTitles.get(link);
-		if (title == null) link.removeAttribute('title');
-		else link.title = title;
-		originalTitles.delete(link);
-	}
+	link.toggleAttribute(UGLY, enabled && !!rules?.judge(link.href, location.href));
 }
 
 /** Catches links added later (infinite scroll) and links whose address changes. */
@@ -46,25 +35,47 @@ const observer = new MutationObserver((mutations) => {
 		for (const node of mutation.addedNodes) {
 			if (!(node instanceof Element)) continue;
 			if (node.matches(LINKS)) links.add(node as Link);
-			node.querySelectorAll<Link>(LINKS).forEach((link) => links.add(link));
+			if (node.firstElementChild) node.querySelectorAll<Link>(LINKS).forEach((link) => links.add(link));
 		}
 	}
 	links.forEach(update);
 });
 
-async function refresh() {
-	rules = await loadRules();
-	enabled = !rules.isDisabledOn(location.href);
+function onHover(e: Event) {
+	const link = e.target instanceof Element && e.target.closest<Link>(`[${UGLY}]`);
+	const note = link && rules?.findLink(link.href)?.note;
+	if (note) showTooltip(link, note);
+	else hideTooltip();
+}
 
-	document.querySelectorAll<Link>(LINKS).forEach(update);
+async function refresh() {
+	stale = false;
+	const loaded = await loadRules();
+	const wasActive = enabled;
+	rules = loaded;
+	enabled = !rules.isDisabledOn(location.href) && rules.links.length + rules.sites.length > 0;
+
 	observer.disconnect();
-	if (enabled && (rules.links.length || rules.sites.length))
+	document.removeEventListener('mouseover', onHover, true);
+	hideTooltip();
+	if (enabled || wasActive) document.querySelectorAll<Link>(LINKS).forEach(update);
+	if (enabled) {
 		observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+		document.addEventListener('mouseover', onHover, { capture: true, passive: true });
+	}
 }
 
 const safeRefresh = () => refresh().catch((e) => console.error('UglyLinks:', e));
 
-onRulesChanged(safeRefresh);
+hideTypingFromPage();
+onRulesChanged(() => {
+	// Tabs in the background wait until they are seen
+	if (document.hidden) stale = true;
+	else safeRefresh();
+});
+document.addEventListener('visibilitychange', () => {
+	if (stale && !document.hidden) safeRefresh();
+});
 // Pages restored with the back button may have missed changes
 addEventListener('pageshow', (e) => e.persisted && safeRefresh());
 chrome.runtime.onMessage.addListener((message: ToastMessage) => {

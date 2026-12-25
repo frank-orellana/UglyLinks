@@ -39,6 +39,8 @@ The extension is created in `dist/`, and the same folder works in both browsers.
 | `src/store.ts` | Saved links, sites and settings |
 | `src/content.ts` | Uglifies the links on each page |
 | `src/toast.ts` | The message shown after using the context menu |
+| `src/tooltip.ts` | Shows your note when hovering over a link |
+| `src/overlay.ts` | Keeps the message and the note out of reach of the page |
 | `src/background.ts` | The context menu |
 | `src/migrate.ts` | Brings over the links saved by version 0.1 |
 | `src/ui/` | Popup and options page (Vue 3) |

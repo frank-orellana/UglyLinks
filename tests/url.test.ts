@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_IGNORED_PARAMS, isInSite, linkKey, paramMatcher, siteOf } from '../src/url';
+import { DEFAULT_IGNORED_PARAMS, fullUrl, isInSite, linkKey, paramMatcher, siteOf } from '../src/url';
 
 const key = (url: string, extra: string[] = []) => linkKey(url, paramMatcher([...DEFAULT_IGNORED_PARAMS, ...extra]));
 
@@ -40,6 +40,19 @@ describe('linkKey', () => {
 	it.each(['javascript:void(0)', 'mailto:a@b.com', 'tel:123', ''])('skips %s', (url) => {
 		expect(key(url)).toBeUndefined();
 	});
+});
+
+it.each([
+	['slashes', `https://a.com/${'/'.repeat(100_000)}x`],
+	['dots', `${'a.'.repeat(100_000)}a:x`],
+])('is quick with addresses made to be slow (%s)', (_, url) => {
+	const start = performance.now();
+	key(url);
+	expect(performance.now() - start).toBeLessThan(200);
+});
+
+it('never keeps user and password', () => {
+	expect(fullUrl('https://me:secret@shop.com/a')).toBe('https://shop.com/a');
 });
 
 describe('sites', () => {

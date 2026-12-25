@@ -39,6 +39,7 @@ export class Rules {
 	readonly disabled: SiteRecord[] = [];
 	readonly ignoredParams: string[];
 	private readonly byKey = new Map<string, LinkRecord>();
+	private readonly bySite = new Map<string, SiteRecord>();
 	private readonly isIgnored: (param: string) => boolean;
 
 	constructor(items: Items) {
@@ -54,8 +55,9 @@ export class Rules {
 			const key = this.keyOf(link.url);
 			if (key) this.byKey.set(key, link);
 		}
+		for (const site of this.sites) this.bySite.set(site.site, site);
 		for (const list of [this.links, this.sites, this.disabled])
-			list.sort((a, b) => b.added.localeCompare(a.added));
+			list.sort((a, b) => (a.added < b.added ? 1 : a.added > b.added ? -1 : 0));
 	}
 
 	keyOf(url: string): string | undefined {
@@ -68,8 +70,16 @@ export class Rules {
 	}
 
 	findSite(url: string): SiteRecord | undefined {
-		const host = this.sites.length ? siteOf(url) : undefined;
-		return host ? this.sites.find((s) => isInSite(host, s.site)) : undefined;
+		if (!this.bySite.size) return undefined;
+		// m.shop.com, then shop.com, then com
+		let host = siteOf(url) ?? '';
+		while (host) {
+			const site = this.bySite.get(host);
+			if (site) return site;
+			const dot = host.indexOf('.');
+			host = dot < 0 ? '' : host.slice(dot + 1);
+		}
+		return undefined;
 	}
 
 	isDisabledOn(pageUrl: string): boolean {
@@ -100,8 +110,9 @@ export function onRulesChanged(callback: () => void): void {
 
 const now = () => new Date().toISOString();
 
-export async function addLink(url: string, note = ''): Promise<void> {
-	if ((await loadRules()).findLink(url)) return;
+export async function addLink(address: string, note = ''): Promise<void> {
+	const url = fullUrl(address);
+	if (!url || (await loadRules()).findLink(url)) return;
 	const record: LinkRecord = { url, added: now(), note };
 	await chrome.storage.local.set({ [LINK + url]: record });
 }

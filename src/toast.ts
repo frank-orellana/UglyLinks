@@ -2,16 +2,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { ToastMessage } from './content';
+import { createOverlay } from './overlay';
 import { addLink, addSite, removeLink, removeSite, setNote } from './store';
 import { siteOf } from './url';
 
 const VISIBLE_MS = 6000;
 
 const CSS = `
-	:host { all: initial; position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; }
 	form {
+		position: fixed; right: 16px; bottom: 16px; box-sizing: border-box;
 		display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-		max-width: min(420px, calc(100vw - 56px)); padding: 12px; border-radius: 8px;
+		max-width: min(420px, calc(100vw - 32px)); padding: 12px; border-radius: 8px;
 		font: 14px/1.4 system-ui, sans-serif; color: #fff; background: #222;
 		box-shadow: 0 4px 16px #0006;
 	}
@@ -31,15 +32,12 @@ let close: (() => void) | undefined;
 export function showToast(message: ToastMessage) {
 	close?.();
 
-	const host = document.createElement('div');
-	const root = host.attachShadow({ mode: 'open' });
-	const style = document.createElement('style');
-	style.textContent = CSS;
+	const { host, root } = createOverlay(CSS, () => thisClose());
 	const form = document.createElement('form');
 	const text = document.createElement('p');
 	text.setAttribute('role', 'status');
 	form.append(text);
-	root.append(style, form);
+	root.append(form);
 
 	let timer = 0;
 	const thisClose = () => {
@@ -93,13 +91,6 @@ export function showToast(message: ToastMessage) {
 		text.textContent = t('toastSite', site);
 		button(t('restoreSite', site), () => removeSite(site));
 	}
-
-	// Keep typing here from triggering the page's keyboard shortcuts
-	for (const type of ['keydown', 'keypress', 'keyup'])
-		host.addEventListener(type, (e) => {
-			if (type === 'keydown' && (e as KeyboardEvent).key === 'Escape') thisClose();
-			e.stopPropagation();
-		});
 
 	document.documentElement.append(host);
 	startTimer();

@@ -157,5 +157,8 @@
         "content": "$1"
       }
     }
+  },
+  "showMore": {
+    "message": "Show more"
   }
 }
